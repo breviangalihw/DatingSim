@@ -1,0 +1,157 @@
+program DatingSim
+
+kamus
+    hari, kegiatan, gombal_gagal_berturut : integer
+    marah, senang, illfeel, suka, sedih : integer
+    aksi : string
+    rank : character
+    game_over, menang, isMad : boolean
+
+algoritma
+    hari = 1
+    marah = 0
+    senang = 60
+    illfeel = 0
+    suka = 30
+    sedih = 0
+    gombal_gagal_berturut = 0
+    game_over = false
+    menang = false
+    isMad = false
+
+    for hari = 1 to 7 do
+        if (game_over = false) and (menang = false) then
+            output ("=== HARI KE-", hari, " ===")
+            
+            for kegiatan = 1 to 3 do
+                if (game_over = false) and (menang = false) then
+                    output ("Kegiatan ke-", kegiatan, " dari 3")
+                    output ("Status -> Suka: ", suka, " | Senang: ", senang, " | Illfeel: ", illfeel, " | Marah: ", marah, " | Sedih: ", sedih)
+                    
+                    if isMad = true then
+                        output ("PERINGATAN: Dia lagi marah banget (Marah > 60)! Kamu tidak bisa 'gombal' atau 'cium'!")
+                    endif
+                    
+                    output ("Pilih aksi (gombal / talk / cerita / cium): ")
+                    input (aksi)
+
+                    while isMad = true do
+                        if (aksi = "gombal") or (aksi = "cium") then
+                            output ("Dia lagi marah! Tidak bisa melakukan aksi '", aksi, "'. Coba tenangkan dengan 'talk' atau 'cerita'!")
+                            output ("Pilih ulang aksi (talk / cerita): ")
+                            input (aksi)
+                        else
+                            isMad = false
+                        endif
+                    endwhile
+
+                    if aksi = "gombal" then
+                        if suka >= 50 then
+                            suka = suka + 15
+                            senang = senang + 10
+                            illfeel = illfeel - 5
+                            marah = marah - 5
+                            sedih = sedih - 5
+                            gombal_gagal_berturut = 0
+                            output ("Wahh, Gombalannya manis banget!")
+                        else
+                            suka = suka - 10
+                            illfeel = illfeel + 15
+                            senang = senang - 5
+                            gombal_gagal_berturut = gombal_gagal_berturut + 1
+                            output ("Ewwwwww, Apasih?")
+                            
+                            if gombal_gagal_berturut >= 3 then
+                                marah = marah + 25
+                                output ("Dia mulai muak karena kamu gombal gagal terus!")
+                            endif
+                        endif
+
+                    else if aksi = "talk" then
+                        gombal_gagal_berturut = 0
+                        suka = suka + 5
+                        senang = senang + 5
+                        illfeel = illfeel - 3
+                        marah = marah - 3
+                        sedih = sedih - 5
+                        output ("Wahh kamu orangnya asik banget diajak ngobrol!")
+
+                    else if aksi = "cerita" then
+                        gombal_gagal_berturut = 0
+                        if suka > 20 then
+                            suka = suka + 10
+                            senang = senang + 8
+                            illfeel = illfeel - 5
+                            marah = marah - 5
+                            sedih = sedih - 8
+                            output ("Dia serius dengerin cerita kamu, makin deket nih!")
+                        else
+                            suka = suka - 5
+                            illfeel = illfeel + 5
+                            output ("Dia kelihatan kurang tertarik dengerin cerita kamu...")
+                        endif
+
+                    else if aksi = "cium" then
+                        gombal_gagal_berturut = 0
+                        if suka = 100 then
+                            senang = 100
+                            illfeel = 0
+                            marah = 0
+                            sedih = 0
+                            menang = true
+                            output ("Kamu berhasil menciumnya! Dia menerima perasaanmu!")
+                        else
+                            suka = suka - 35
+                            marah = marah + 40
+                            illfeel = illfeel + 20
+                            senang = senang - 20
+                            output ("PLAK!! Berani-beraninya kamu sebelum dia beneran suka!")
+                        endif
+
+                    else
+                        output ("Pilihan tidak valid, kegiatan terbuang sia-sia!")
+                    endif
+
+                    if suka > 100 then suka = 100 endif
+                    if suka < 0 then suka = 0 endif
+                    if senang > 100 then senang = 100 endif
+                    if senang < 0 then senang = 0 endif
+                    if illfeel > 100 then illfeel = 100 endif
+                    if illfeel < 0 then illfeel = 0 endif
+                    if marah > 100 then marah = 100 endif
+                    if marah < 0 then marah = 0 endif
+                    if sedih > 100 then sedih = 100 endif
+                    if sedih < 0 then sedih = 0 endif
+
+                    if marah > 60 then
+                        isMad = true
+                    else
+                        isMad = false
+                    endif
+
+                    if (illfeel >= 100) or (marah >= 100) then
+                        game_over = true
+                        output ("Dia sudah terlalu ilfeel/marah dan memblokir kontakmu!")
+                    endif
+                endif
+            endfor
+        endif
+    endfor
+
+    output ("=== HASIL AKHIR ===")
+    if menang = true then
+        rank = 'S'
+        output ("GOOD ENDING: Selamat! Kalian resmi jadian!")
+    else if (suka = 100) and (game_over = false) then
+        rank = 'A'
+        output ("GOOD ENDING: Suka dia sudah 100 di akhir hari ke-7, kalian jadian!")
+    else if (suka >= 50) and (game_over = false) then
+        rank = 'B'
+        output ("FRIENDZONE ENDING: Waktu habis, kalian cuma dianggap teman dekat.")
+    else
+        rank = 'F'
+        output ("BAD ENDING: Waktu habis atau dia sudah ilfeel/marah duluan. Coba lagi!")
+    endif
+
+    output ("Peringkat Akhir Kamu: ", rank)
+endprogram
