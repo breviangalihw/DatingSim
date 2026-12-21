@@ -9,7 +9,7 @@ func main() {
 	var marah, senang, illfeel, suka, sedih int
 	var aksi string
 	var rank string
-	var game_over, menang bool
+	var game_over, menang, isMad bool
 
 	// Inisialisasi nilai awal
 	hari = 1
@@ -21,6 +21,7 @@ func main() {
 	gombal_gagal_berturut = 0
 	game_over = false
 	menang = false
+	isMad = false
 
 	// Perulangan permainan selama 7 hari
 	for hari = 1; hari <= 7; hari++ {
@@ -42,8 +43,28 @@ func main() {
 						"| Marah:", marah,
 						"| Sedih:", sedih)
 
+					// Pengecekan kondisi karakter sedang marah
+					if isMad == true {
+						fmt.Println("PERINGATAN: Dia lagi marah banget (Marah > 60)! Kamu tidak bisa 'gombal' atau 'cium'!")
+					}
+
 					fmt.Println("Pilih aksi (gombal / talk / cerita / cium):")
 					fmt.Scan(&aksi)
+
+					// Meminta input ulang jika karakter sedang marah
+					for isMad == true {
+
+						if aksi == "gombal" || aksi == "cium" {
+
+							fmt.Println("Dia lagi marah! Tidak bisa melakukan aksi '", aksi, "'. Coba tenangkan dengan 'talk' atau 'cerita'!")
+							fmt.Println("Pilih ulang aksi (talk / cerita):")
+							fmt.Scan(&aksi)
+
+						} else {
+
+							isMad = false
+						}
+					}
 
 					// Percabangan pilihan aksi
 					if aksi == "gombal" {
@@ -142,7 +163,7 @@ func main() {
 						fmt.Println("Pilihan tidak valid, kegiatan terbuang sia-sia!")
 					}
 
-					// Membatasi nilai status maksimal 100
+					// Membatasi nilai status maksimal 100 dan minimal 0
 					if suka > 100 {
 						suka = 100
 					}
@@ -176,6 +197,13 @@ func main() {
 					}
 					if sedih < 0 {
 						sedih = 0
+					}
+
+					// Pengecekan kondisi karakter marah
+					if marah > 60 {
+						isMad = true
+					} else {
+						isMad = false
 					}
 
 					// Pengecekan Game Over
